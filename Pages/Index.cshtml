@@ -1,0 +1,87 @@
+﻿@page
+@model IndexModel
+
+@{
+    ViewData["Title"] = "Equipment Inspection Tracker";
+}
+
+<div class="container mt-4">
+
+    <h1 class="mb-2">GAIL Equipment Inspection Tracker</h1>
+
+    <p class="text-muted">
+        Record and monitor industrial equipment inspections.
+    </p>
+
+    <hr />
+
+    <h3>New Equipment Inspection</h3>
+
+    <form method="post">
+
+        <div class="mb-3">
+            <label class="form-label">Equipment ID</label>
+            <input type="text" class="form-control" name="EquipmentId" placeholder="Enter equipment ID" required />
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Equipment Name</label>
+            <input type="text" class="form-control" name="EquipmentName" placeholder="Enter equipment name" required />
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Inspection Status</label>
+            <select class="form-select" name="Status">
+                <option value="Good">Good</option>
+                <option value="Needs Maintenance">Needs Maintenance</option>
+            </select>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Observation</label>
+            <textarea class="form-control" name="Observation" rows="3"
+                      placeholder="Enter inspection observations"></textarea>
+        </div>
+
+        <button type="submit" class="btn btn-success">
+            Submit Inspection
+        </button>
+
+    </form>
+
+    <hr />
+
+    <h3 class="mt-4">Inspection Records</h3>
+
+    @if (Model.Records.Count == 0)
+    {
+        <p class="text-muted">No inspection records available.</p>
+    }
+    else
+    {
+        <table class="table table-bordered table-striped mt-3">
+            <thead>
+                <tr>
+                    <th>Equipment ID</th>
+                    <th>Equipment Name</th>
+                    <th>Status</th>
+                    <th>Observation</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                @foreach (var record in Model.Records)
+                {
+                    <tr>
+                        <td>@record.EquipmentId</td>
+                        <td>@record.EquipmentName</td>
+                        <td>@record.Status</td>
+                        <td>@record.Observation</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+
+
+</div>
