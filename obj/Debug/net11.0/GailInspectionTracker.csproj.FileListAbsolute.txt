@@ -108,3 +108,4 @@ C:\Users\nisht\my_first_app\GailInspectionTracker\obj\Debug\net11.0\GailInspecti
 C:\Users\nisht\my_first_app\GailInspectionTracker\obj\Debug\net11.0\GailInspectionTracker.genruntimeconfig.cache
 C:\Users\nisht\my_first_app\GailInspectionTracker\obj\Debug\net11.0\ref\GailInspectionTracker.dll
 C:\Users\nisht\my_first_app\GailInspectionTracker\obj\Debug\net11.0\GailInsp.B9C0765F.Up2Date
+C:\Users\nisht\my_first_app\GailInspectionTracker\obj\Debug\net11.0\GailInspectionTracker.sourcelink.json

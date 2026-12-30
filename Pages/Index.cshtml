@@ -1,87 +1,355 @@
-﻿@page
+﻿
+@page
 @model IndexModel
 
 @{
     ViewData["Title"] = "Equipment Inspection Tracker";
 }
 
-<div class="container mt-4">
+<div class="container mt-4 mb-5">
 
-    <h1 class="mb-2">GAIL Equipment Inspection Tracker</h1>
+    <!-- Page heading -->
+    <div class="mb-4">
+        <h1 class="fw-bold">GAIL Equipment Inspection Tracker</h1>
+        <p class="text-muted">
+            Monitor industrial equipment inspections and maintenance requirements.
+        </p>
+    </div>
 
-    <p class="text-muted">
-        Record and monitor industrial equipment inspections.
-    </p>
-
-    <hr />
-
-    <h3>New Equipment Inspection</h3>
-
-    <form method="post">
-
-        <div class="mb-3">
-            <label class="form-label">Equipment ID</label>
-            <input type="text" class="form-control" name="EquipmentId" placeholder="Enter equipment ID" required />
-        </div>
-
-        <div class="mb-3">
-            <label class="form-label">Equipment Name</label>
-            <input type="text" class="form-control" name="EquipmentName" placeholder="Enter equipment name" required />
-        </div>
-
-        <div class="mb-3">
-            <label class="form-label">Inspection Status</label>
-            <select class="form-select" name="Status">
-                <option value="Good">Good</option>
-                <option value="Needs Maintenance">Needs Maintenance</option>
-            </select>
-        </div>
-
-        <div class="mb-3">
-            <label class="form-label">Observation</label>
-            <textarea class="form-control" name="Observation" rows="3"
-                      placeholder="Enter inspection observations"></textarea>
-        </div>
-
-        <button type="submit" class="btn btn-success">
-            Submit Inspection
-        </button>
-
-    </form>
-
-    <hr />
-
-    <h3 class="mt-4">Inspection Records</h3>
-
-    @if (Model.Records.Count == 0)
+    <!-- Success notification -->
+    @if (TempData["Message"] != null)
     {
-        <p class="text-muted">No inspection records available.</p>
-    }
-    else
-    {
-        <table class="table table-bordered table-striped mt-3">
-            <thead>
-                <tr>
-                    <th>Equipment ID</th>
-                    <th>Equipment Name</th>
-                    <th>Status</th>
-                    <th>Observation</th>
-                </tr>
-            </thead>
-
-            <tbody>
-                @foreach (var record in Model.Records)
-                {
-                    <tr>
-                        <td>@record.EquipmentId</td>
-                        <td>@record.EquipmentName</td>
-                        <td>@record.Status</td>
-                        <td>@record.Observation</td>
-                    </tr>
-                }
-            </tbody>
-        </table>
+        <div class="alert alert-success alert-dismissible fade show">
+            @TempData["Message"]
+            <button type="button" class="btn-close"
+                    data-bs-dismiss="alert"></button>
+        </div>
     }
 
+    <!-- Dashboard summary cards -->
+    <div class="row g-3 mb-4">
+
+        <div class="col-md-3">
+            <div class="card shadow-sm border-0">
+                <div class="card-body">
+                    <p class="text-muted mb-1">Total Inspections</p>
+                    <h2 class="fw-bold">@Model.TotalCount</h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card shadow-sm border-0">
+                <div class="card-body">
+                    <p class="text-muted mb-1">Good Condition</p>
+                    <h2 class="fw-bold text-success">@Model.GoodCount</h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card shadow-sm border-0">
+                <div class="card-body">
+                    <p class="text-muted mb-1">Needs Maintenance</p>
+                    <h2 class="fw-bold text-warning">@Model.MaintenanceCount</h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card shadow-sm border-0">
+                <div class="card-body">
+                    <p class="text-muted mb-1">High Priority</p>
+                    <h2 class="fw-bold text-danger">@Model.HighPriorityCount</h2>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- New inspection form -->
+    <div class="card shadow-sm border-0 mb-4">
+
+        <div class="card-header bg-success text-white py-3">
+            <h4 class="mb-0">New Equipment Inspection</h4>
+        </div>
+
+        <div class="card-body p-4">
+
+            <form method="post">
+
+                <div class="row g-3">
+
+                    <!-- Equipment ID -->
+                    <div class="col-md-6">
+                        <label asp-for="EquipmentId" class="form-label">
+                            Equipment ID *
+                        </label>
+
+                        <input asp-for="EquipmentId"
+                               class="form-control"
+                               placeholder="Example: PUMP-001"
+                               required />
+                    </div>
+
+                    <!-- Equipment Name -->
+                    <div class="col-md-6">
+                        <label asp-for="EquipmentName" class="form-label">
+                            Equipment Name *
+                        </label>
+
+                        <input asp-for="EquipmentName"
+                               class="form-control"
+                               placeholder="Enter equipment name"
+                               required />
+                    </div>
+
+                    <!-- Inspector Name -->
+                    <div class="col-md-6">
+                        <label asp-for="InspectorName" class="form-label">
+                            Inspector Name *
+                        </label>
+
+                        <input asp-for="InspectorName"
+                               class="form-control"
+                               placeholder="Enter inspector name"
+                               required />
+                    </div>
+
+                    <!-- Inspection Date -->
+                    <div class="col-md-6">
+                        <label asp-for="InspectionDate" class="form-label">
+                            Inspection Date *
+                        </label>
+
+                        <input asp-for="InspectionDate"
+                               type="date"
+                               class="form-control"
+                               required />
+                    </div>
+
+                    <!-- Inspection Status -->
+                    <div class="col-md-6">
+                        <label asp-for="Status" class="form-label">
+                            Inspection Status
+                        </label>
+
+                        <select asp-for="Status" class="form-select">
+                            <option value="Good">Good</option>
+                            <option value="Needs Maintenance">
+                                Needs Maintenance
+                            </option>
+                        </select>
+                    </div>
+
+                    <!-- Priority -->
+                    <div class="col-md-6">
+                        <label asp-for="Priority" class="form-label">
+                            Priority Level
+                        </label>
+
+                        <select asp-for="Priority" class="form-select">
+                            <option value="Low">Low</option>
+                            <option value="Medium">Medium</option>
+                            <option value="High">High</option>
+                        </select>
+                    </div>
+
+                    <!-- Boolean inspection parameters -->
+                    <div class="col-12 mt-4">
+                        <h5 class="fw-bold">Equipment Condition Checks</h5>
+
+                        <p class="text-muted small">
+                            Select the conditions detected during inspection.
+                        </p>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="form-check">
+                            <input asp-for="LeakageDetected"
+                                   class="form-check-input"
+                                   type="checkbox" />
+
+                            <label asp-for="LeakageDetected"
+                                   class="form-check-label">
+                                Leakage Detected
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="form-check">
+                            <input asp-for="AbnormalNoise"
+                                   class="form-check-input"
+                                   type="checkbox" />
+
+                            <label asp-for="AbnormalNoise"
+                                   class="form-check-label">
+                                Abnormal Noise
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="form-check">
+                            <input asp-for="OverheatingDetected"
+                                   class="form-check-input"
+                                   type="checkbox" />
+
+                            <label asp-for="OverheatingDetected"
+                                   class="form-check-label">
+                                Overheating Detected
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="form-check">
+                            <input asp-for="CorrosionDetected"
+                                   class="form-check-input"
+                                   type="checkbox" />
+
+                            <label asp-for="CorrosionDetected"
+                                   class="form-check-label">
+                                Corrosion Detected
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Observation -->
+                    <div class="col-12 mt-3">
+                        <label asp-for="Observation" class="form-label">
+                            Inspection Observations
+                        </label>
+
+                        <textarea asp-for="Observation"
+                                  class="form-control"
+                                  rows="3"
+                                  placeholder="Describe equipment condition, issues or recommendations..."></textarea>
+                    </div>
+
+                    <!-- Submit -->
+                    <div class="col-12">
+                        <button type="submit"
+                                class="btn btn-success px-4">
+                            Submit Inspection
+                        </button>
+                    </div>
+
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+
+    <!-- Inspection history -->
+    <div class="card shadow-sm border-0">
+
+        <div class="card-header bg-white py-3">
+            <h4 class="mb-0">Inspection History</h4>
+        </div>
+
+        <div class="card-body">
+
+            @if (Model.Records.Count == 0)
+            {
+                <div class="text-center py-4">
+                    <h5 class="text-muted">
+                        No inspection records yet
+                    </h5>
+
+                    <p class="text-muted mb-0">
+                        Submit your first equipment inspection to see it here.
+                    </p>
+                </div>
+            }
+            else
+            {
+                <div class="table-responsive">
+
+                    <table class="table table-hover align-middle">
+
+                        <thead class="table-light">
+                            <tr>
+                                <th>Equipment ID</th>
+                                <th>Equipment Name</th>
+                                <th>Inspector</th>
+                                <th>Date</th>
+                                <th>Status</th>
+                                <th>Priority</th>
+                                <th>Leakage</th>
+                                <th>Abnormal Noise</th>
+                                <th>Overheating</th>
+                                <th>Corrosion</th>
+                                <th>Observation</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            @foreach (var record in Model.Records)
+                            {
+                                <tr>
+                                    <td>@record.EquipmentId</td>
+
+                                    <td>@record.EquipmentName</td>
+
+                                    <td>@record.InspectorName</td>
+
+                                    <td>
+                                        @record.InspectionDate.ToString("dd-MMM-yyyy")
+                                    </td>
+
+                                    <td>
+                                        @if (record.Status == "Good")
+                                        {
+                                            <span class="badge bg-success">
+                                                Good
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-warning text-dark">
+                                                @record.Status
+                                            </span>
+                                        }
+                                    </td>
+
+                                    <td>
+                                        @record.Priority
+                                    </td>
+
+                                    <td>
+                                        @(record.LeakageDetected ? "Yes" : "No")
+                                    </td>
+
+                                    <td>
+                                        @(record.AbnormalNoise ? "Yes" : "No")
+                                    </td>
+
+                                    <td>
+                                        @(record.OverheatingDetected ? "Yes" : "No")
+                                    </td>
+
+                                    <td>
+                                        @(record.CorrosionDetected ? "Yes" : "No")
+                                    </td>
+
+                                    <td>
+                                        @record.Observation
+                                    </td>
+                                </tr>
+                            }
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+            }
+
+        </div>
+    </div>
 
 </div>
